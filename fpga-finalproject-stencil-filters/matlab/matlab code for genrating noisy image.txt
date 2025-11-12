@@ -1,0 +1,4 @@
+I = imread('cameraman.tif');
+I = imresize(I, [512 512]);
+I_noisy = imnoise(I, 'gaussian', 0, 0.01);  % mean=0, variance=0.01
+imwrite(I_noisy, 'cameraman_noisy.pgm', 'Encoding', 'raw');

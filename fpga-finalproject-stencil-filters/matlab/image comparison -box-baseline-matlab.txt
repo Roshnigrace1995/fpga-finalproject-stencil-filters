@@ -1,0 +1,35 @@
+%% Paths (edit if your folder differs)
+imgdir = 'C:\Vivado_Projects\final_project_noisy\images\';
+in_path   = fullfile(imgdir, 'cameraman_noisy.pgm');
+out_path  = fullfile(imgdir, 'box_hls_out_baseline.pgm');
+
+%% Load images
+noisy   = imread(in_path);               % PGM P5, 512x512, uint8
+box_out = imread(out_path);
+
+% Use MATLAB's built-in clean reference (cameraman.tif), resized to 512x512
+gt = im2uint8(imresize(imread('cameraman.tif'), [512 512]));
+
+%% Visual comparison
+figure;
+imshowpair(noisy, box_out, 'montage');
+title('Noisy Input (Left) vs Box Filter Output (Right)');
+
+%% Quantitative metrics vs clean ground truth
+[psnr_noisy_vs_gt, ~] = psnr(noisy,   gt);
+[psnr_box_vs_gt,  ~] = psnr(box_out, gt);
+[ssim_noisy_vs_gt, ~] = ssim(noisy,   gt);
+[ssim_box_vs_gt,  ~] = ssim(box_out, gt);
+
+T = table( ...
+    ["Noisy→GT"; "Box→GT"], ...
+    [psnr_noisy_vs_gt; psnr_box_vs_gt], ...
+    [ssim_noisy_vs_gt; ssim_box_vs_gt], ...
+    'VariableNames', {'Case','PSNR_dB','SSIM'});
+
+disp(T);
+
+%% (Optional) also report PSNR/SSIM of Box vs. Noisy directly
+psnr_vs_noisy = psnr(box_out, noisy);
+ssim_vs_noisy = ssim(box_out, noisy);
+fprintf('Box vs Noisy — PSNR: %.2f dB, SSIM: %.3f\n', psnr_vs_noisy, ssim_vs_noisy);
